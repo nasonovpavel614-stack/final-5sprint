@@ -5,53 +5,40 @@ import (
 	"time"
 )
 
-const (
-	mInKm                      = 1000
-	minInH                     = 60
-	stepLengthCoefficient      = 0.45
-	walkingCaloriesCoefficient = 0.5
-)
-
+// Distance возвращает дистанцию в километрах по количеству шагов и росту.
+// Формула: steps * height * 0.00045
 func Distance(steps int, height float64) float64 {
 	if steps <= 0 || height <= 0 {
 		return 0
 	}
-
-	stepLength := height * stepLengthCoefficient
-	return float64(steps) * stepLength / mInKm
+	return float64(steps) * height * 0.00045
 }
 
+// MeanSpeed возвращает среднюю скорость в км/ч
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	if steps <= 0 || height <= 0 || duration <= 0 {
+	if duration <= 0 {
 		return 0
 	}
-
-	hours := duration.Hours()
-	if hours <= 0 {
-		return 0
-	}
-
-	return Distance(steps, height) / hours
+	dist := Distance(steps, height)
+	return dist / duration.Hours()
 }
 
-func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+// RunningSpentCalories возвращает сожжённые калории при беге: speed * weight * hours
+func RunningSpentCalories(steps int, weight float64, height float64, duration time.Duration) (float64, error) {
 	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
-		return 0, errors.New("invalid input")
+		return 0, errors.New("invalid parameters")
 	}
-
 	speed := MeanSpeed(steps, height, duration)
-	minutes := duration.Minutes()
-
-	return weight * speed * minutes / minInH, nil
+	calories := speed * weight * duration.Hours()
+	return calories, nil
 }
 
-func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+// WalkingSpentCalories возвращает сожжённые калории при ходьбе: 0.5 * speed * weight * hours
+func WalkingSpentCalories(steps int, weight float64, height float64, duration time.Duration) (float64, error) {
 	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
-		return 0, errors.New("invalid input")
+		return 0, errors.New("invalid parameters")
 	}
-
 	speed := MeanSpeed(steps, height, duration)
-	minutes := duration.Minutes()
-
-	return weight * speed * minutes / minInH * walkingCaloriesCoefficient, nil
+	calories := 0.5 * speed * weight * duration.Hours()
+	return calories, nil
 }

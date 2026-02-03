@@ -1,6 +1,9 @@
 package actioninfo
 
-import "fmt"
+import (
+	"fmt"
+	"log"
+)
 
 type DataParser interface {
 	Parse(string) error
@@ -10,14 +13,16 @@ type DataParser interface {
 func Info(dataset []string, dp DataParser) {
 	for _, data := range dataset {
 		if err := dp.Parse(data); err != nil {
+			log.Println(err)
 			continue
 		}
 
 		info, err := dp.ActionInfo()
 		if err != nil {
+			log.Println(err)
 			continue
 		}
 
-		fmt.Println(info)
+		fmt.Print(info)
 	}
 }

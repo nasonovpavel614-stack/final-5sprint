@@ -17,48 +17,42 @@ type DaySteps struct {
 	personaldata.Personal
 }
 
-func (ds *DaySteps) Parse(datastring string) error {
-	parts := strings.Split(datastring, ",")
+func (d *DaySteps) Parse(data string) error {
+	parts := strings.Split(data, ",")
 	if len(parts) != 2 {
 		return errors.New("invalid format")
 	}
 
 	steps, err := strconv.Atoi(parts[0])
-	if err != nil || steps <= 0 {
-		return errors.New("invalid steps")
+	if err != nil {
+		return err
+	}
+	if steps <= 0 {
+		return errors.New("steps must be positive")
 	}
 
 	duration, err := time.ParseDuration(parts[1])
-	if err != nil || duration <= 0 {
-		return errors.New("invalid duration")
+	if err != nil {
+		return err
+	}
+	if duration <= 0 {
+		return errors.New("duration must be positive")
 	}
 
-	ds.Steps = steps
-	ds.Duration = duration
+	d.Steps = steps
+	d.Duration = duration
 	return nil
 }
 
-func (ds DaySteps) ActionInfo() (string, error) {
-	if ds.Steps <= 0 || ds.Duration <= 0 || ds.Weight <= 0 || ds.Height <= 0 {
-		return "", errors.New("invalid data")
+func (d DaySteps) ActionInfo() (string, error) {
+	if d.Steps <= 0 || d.Duration <= 0 || d.Weight <= 0 || d.Height <= 0 {
+		return "", errors.New("invalid day steps data")
 	}
-
-	distance := spentenergy.Distance(ds.Steps, ds.Height)
-
-	calories, err := spentenergy.WalkingSpentCalories(
-		ds.Steps,
-		ds.Weight,
-		ds.Height,
-		ds.Duration,
-	)
+	dist := spentenergy.Distance(d.Steps, d.Height)
+	calories, err := spentenergy.WalkingSpentCalories(d.Steps, d.Weight, d.Height, d.Duration)
 	if err != nil {
 		return "", err
 	}
-
-	return fmt.Sprintf(
-		"Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n",
-		ds.Steps,
-		distance,
-		calories,
-	), nil
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n",
+		d.Steps, dist, calories), nil
 }
